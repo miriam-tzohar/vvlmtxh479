@@ -294,7 +294,7 @@ let k = 1, D = NOM;              // stretch factor
 let mode = 'idle';               // idle | song | free | done
 let player, ytReady = false, ytFailed = false;
 let ytT = 0, ytWall = 0, freeStart = 0, paused = false, pauseAt = 0;
-let vol = 100, voiceArmed = false, voicePlaying = false, startWall = 0, lastAdvance = 0;
+let audioBlocked = false, vol = 100, voiceArmed = false, voicePlaying = false, startWall = 0, lastAdvance = 0;
 const va = document.getElementById('voiceAudio');
 
 window.onYouTubeIframeAPIReady = () => {
@@ -343,6 +343,11 @@ function startShow() {
   document.documentElement.requestFullscreen?.().catch(() => {});
   startWall = performance.now(); lastAdvance = startWall;
   voiceArmed = true;
+  try {   // unlock the voice inside the click: its first 0.3 s are silent, so this makes no sound
+    va.muted = false; va.volume = 1;
+    const pr = va.play();
+    if (pr) pr.then(() => { if (!voicePlaying) { va.pause(); va.currentTime = 0; } }).catch(() => { audioBlocked = true; });
+  } catch (e) {}
   if (ytReady && !ytFailed) {
     try { setVol(DUCK); player.seekTo(0, true); player.playVideo(); } catch (e) { ytFailed = true; }
   }
@@ -361,22 +366,23 @@ function toFree() {
 }
 function startVoice() {
   voiceArmed = false; voicePlaying = true;
-  va.currentTime = 0; va.play().catch(() => {});
+  va.currentTime = 0; va.play().catch(() => { audioBlocked = true; snd.style.display = 'block'; });
   VOICE.starts.forEach((s, i) => setTimeout(() => document.querySelectorAll('.line')[i].classList.add('show'), s * 1000));
 }
 va.addEventListener('ended', () => { voicePlaying = false; if (mode === 'song') rampUp(); });
 
 // if the browser kept the song silent or stopped, show one big button; a click there is a user gesture that always unlocks sound
 const snd = document.getElementById('snd');
-function soundOn() { try { player.unMute(); player.setVolume(vol); if (player.getPlayerState() !== 1 && !paused) player.playVideo(); } catch (x) {} }
+function soundOn() { if (voicePlaying && va.paused && !paused) va.play().catch(() => {}); try { player.unMute(); player.setVolume(vol); if (player.getPlayerState() !== 1 && !paused) player.playVideo(); } catch (x) {} }
 function soundCheck() {
   if (mode !== 'song' || paused) { snd.style.display = 'none'; return; }
   let bad = false;
   try { const s = player.getPlayerState(); bad = player.isMuted() || (s !== 1 && s !== 3); } catch (x) { bad = true; }
+  if (voicePlaying && va.paused) bad = true;
   snd.style.display = bad ? 'block' : 'none';
   if (bad) setTimeout(soundCheck, 1500);
 }
-snd.addEventListener('click', e => { e.stopPropagation(); soundOn(); snd.style.display = 'none'; ytWall = performance.now(); setTimeout(soundCheck, 2000); });
+snd.addEventListener('click', e => { e.stopPropagation(); audioBlocked = false; soundOn(); snd.style.display = 'none'; ytWall = performance.now(); setTimeout(soundCheck, 2000); });
 addEventListener('pointerdown', () => { if (mode === 'song') soundOn(); });
 
 // ---------- render loop ----------
