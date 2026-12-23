@@ -180,7 +180,7 @@ body.paused *{animation-play-state:paused!important}
 {
 const VIDEO = '5EDeYowMZwE';
 const NOM = 250;               // the timeline below is written for a 250 s song and stretched to the real length
-const VOICE = {dur: 13.1, starts: [0.3, 4.54, 9.07], lens: [3.49, 3.78, 3.63]};
+const VOICE = {dur: 13.35, starts: [0.3, 4.78, 9.32], lens: [3.73, 3.79, 3.63]};
 const MAIN = [16,3,5,7,17,18,12,14,13,74,33,25,72,71,101,76,43,45,42,37,41,39,40,78,83,85,93,94,95,97,80,99,87,79,100,32,75,73,96,98,81,90,92,26];
 const MOS = [16,3,5,7,17,12,33,25,72,71,101,76,43,45,37,41,39,40,78,83,93,80,99,79,32,73,98,81,92,26];
 const img = n => `img/p${n}.jpg`;
@@ -243,8 +243,8 @@ function build() {
     if (s.kind === 'voice') {
       el.id = 'voice';
       h = phHtml(16, 'kb') + `<div class="lines">
-        <div class="line" style="--w:3.3s">נועה, אהובה שלי, הגעת לגיל מצוות</div>
-        <div class="line" style="--w:3.8s">מאחלת לך שכל משאלות ליבך יתגשמו לטובה</div>
+        <div class="line" style="--w:3.5s">נועה, אהובה שלנו, הגעת לגיל מצוות</div>
+        <div class="line" style="--w:3.8s">מאחלים לך שכל משאלות ליבך יתגשמו לטובה</div>
         <div class="line sig" style="--w:3.4s">אוהבים אותך, אבא, אמא וכל המשפחה</div></div>`;
     } else if (s.kind === 'title') {
       el.id = 'title';
@@ -273,7 +273,7 @@ function build() {
       h = phHtml(s.n) + `<div class="mazal"><h2 class="gold">מזל טוב, נועה</h2></div>`;
     } else if (s.kind === 'end') {
       el.id = 'end';
-      h = `<div class="box">${crownSvg('crown')}<div class="love">נועה, אהובה שלי, הגעת לגיל מצוות.<br>מאחלת לך שכל משאלות ליבך יתגשמו לטובה.</div>
+      h = `<div class="box">${crownSvg('crown')}<div class="love">נועה, אהובה שלנו, הגעת לגיל מצוות.<br>מאחלים לך שכל משאלות ליבך יתגשמו לטובה.</div>
         <div class="from gold">אוהבים אותך, אבא, אמא וכל המשפחה</div></div>`;
     }
     if (s.cap || s.kind === 'finale') el.classList.add('hascap');
